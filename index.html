@@ -14,6 +14,7 @@
   --mid-bg: #F4EDE1; --mid-fg: #6B4A17;
   --soft-bg: #F0EEEB; --soft-fg: #4F4B47;
   --bcn: #CF8A79; --svq: #C99A55; --can: #6FA899; --ldn: #7E98C2; --mov: #9A90C4; --rest: #B7B1AB;
+  --gra: #A77FB0; --rnd: #B0876A; --lis: #6E9E7B;
   --bar1: #B9586C; --bar2: #CB8494; --bar3: #DCA9B4; --bar4: #E8C8CF; --bar5: #F1DEE2;
   --display: 'Gowun Dodum', 'Noto Sans KR', system-ui, sans-serif;
   --body: 'Noto Sans KR', system-ui, -apple-system, 'Malgun Gothic', sans-serif;
@@ -29,6 +30,7 @@
     --mid-bg: #312819; --mid-fg: #F3E2C2;
     --soft-bg: #2A2725; --soft-fg: #E4E0DB;
     --bcn: #C98272; --svq: #C49553; --can: #6FA899; --ldn: #849DC6; --mov: #A198CC; --rest: #6E6862;
+    --gra: #B38CBC; --rnd: #B58C70; --lis: #78A885;
     --bar1: #E28D9F; --bar2: #C77789; --bar3: #A46474; --bar4: #7F4F5B; --bar5: #5A3A42;
     color-scheme: dark;
   }
@@ -42,6 +44,7 @@
   --mid-bg: #312819; --mid-fg: #F3E2C2;
   --soft-bg: #2A2725; --soft-fg: #E4E0DB;
   --bcn: #C98272; --svq: #C49553; --can: #6FA899; --ldn: #849DC6; --mov: #A198CC; --rest: #6E6862;
+    --gra: #B38CBC; --rnd: #B58C70; --lis: #78A885;
   --bar1: #E28D9F; --bar2: #C77789; --bar3: #A46474; --bar4: #7F4F5B; --bar5: #5A3A42;
   color-scheme: dark;
 }
@@ -74,7 +77,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .chip.wrap { white-space: normal; overflow-wrap: anywhere; }
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; background: var(--rest); }
 .bcn { --c: var(--bcn); } .svq { --c: var(--svq); } .can { --c: var(--can); } .ldn { --c: var(--ldn); } .mov { --c: var(--mov); } .rest { --c: var(--rest); }
-.dot.bcn, .dot.svq, .dot.can, .dot.ldn, .dot.mov, .dot.rest { background: var(--c); }
+.gra { --c: var(--gra); } .rnd { --c: var(--rnd); } .lis { --c: var(--lis); }
+.dot.bcn, .dot.svq, .dot.can, .dot.ldn, .dot.mov, .dot.rest, .dot.gra, .dot.rnd, .dot.lis { background: var(--c); }
+details > summary { cursor: pointer; padding: 6px 0; }
 .section-title { font-family: var(--display); font-weight: 400; font-size: 18px; margin: 14px 0 0; }
 .empty { color: var(--sub); font-size: 14px; padding: 6px 0; }
 .linkish { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
@@ -284,8 +289,11 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   const L = window.TripLogic;
   const DATA = JSON.parse(document.getElementById('trip-data').textContent);
   const DAYS = DATA.days;
+  const NEW_PLAN = !!DATA.rental; // V8 layout: car rental, football, risks, highlights
+  const BOOKING_SHEET = NEW_PLAN ? '예약가이드' : '예약·서류';
   const PLACES = new Map(DATA.places.map(p => [p.id, p]));
-  const CITY = { '바르셀로나': 'bcn', '세비야': 'svq', '카나리아': 'can', '런던': 'ldn', '귀국': 'mov' };
+  const CITY = { '바르셀로나': 'bcn', '세비야': 'svq', '카나리아': 'can', '런던': 'ldn', '귀국': 'mov',
+    '그라나다': 'gra', '론다': 'rnd', '리스본': 'lis', '—': 'mov' };
   const CATS = { move: ['이동', 'mov'], sight: ['관광', 'ldn'], meal: ['식사', 'svq'], rest: ['휴식', 'rest'],
     stay: ['숙소', 'can'], activity: ['액티비티·공연', 'bcn'], other: ['기타', 'rest'] };
   const TABS = ['home', 'day', 'prep', 'ref'];
@@ -402,6 +410,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
     const stars = blocks.filter(x => x.star).length;
     const head = `<div class="card"><div class="eyebrow">Day ${num(d.day)} · ${num(L.md(d.date))} (${esc(d.weekday || L.weekday(d.date))})${d.kind ? ' · ' + esc(d.kind) : ''}</div>
       <div class="display h2">${esc(d.city || '')}</div><div class="meta">${esc(d.stay || '숙소 미정')}</div>
+      ${d.summary ? `<div style="margin-top:8px;font-size:14px">${esc(d.summary)}</div>` : ''}${d.eat ? `<div class="meta">식사: ${esc(d.eat)}</div>` : ''}
       <div class="chips">${d.move ? `<span class="chip">${esc(d.move)}</span>` : ''}${stars ? `<span class="chip warn">예약 ${stars}건</span>` : ''}${d.cost ? `<span class="chip">예상 ${num(L.krw(d.cost))}</span>` : ''}${d.bookingNos ? `<span class="chip ok wrap">예약번호 ${esc(d.bookingNos)}</span>` : ''}</div></div>`;
     const now = new Date();
     const nowMin = isToday(d) ? now.getHours() * 60 + now.getMinutes() : null;
@@ -420,9 +429,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
       <div class="meta">${esc(x.name || '가게 미정')}${x.opens ? ' · ' + esc(x.opens) + ' 영업 시작' : ''}${x.closed ? ' · ' + esc(x.closed) + ' 휴무' : ''}</div>
       ${x.name || x.coord || x.link ? `<div class="links">${mapLink({ name: x.name, city: x.city, coord: x.coord, link: x.link }, '지도 열기')}</div>` : ''}</div>
       ${x.needsBooking ? statusChip(x.status && x.status !== '-' ? x.status : '예약 필요') : ''}</div>`).join('')}</div>` : '';
+    const risks = (DATA.risks || []).filter(x => x.day === d.day);
+    const riskHtml = risks.length ? `<h2 class="section-title">이날 주의</h2><div class="card list">${risks.map(x => `<div class="item"><div><div>${esc(x.event || '')}${x.time ? ' · ' + num(x.time) : ''}</div><div class="meta">${esc(x.risk || '')}</div>${x.action ? `<div class="meta">→ ${esc(x.action)}</div>` : ''}</div>${x.level ? `<span class="chip ${x.level === '치명' ? 'warn' : x.level === '주의' ? 'mid' : ''}">${esc(x.level)}</span>` : ''}</div>`).join('')}</div>` : '';
+    const lights = (DATA.highlights || []).filter(x => x.day === d.day);
+    const lightHtml = lights.length ? `<h2 class="section-title">여행 포인트</h2><div class="card list">${lights.map(x => `<div class="item"><div><div class="title">${esc(x.title || '')}</div><div class="meta">${esc(x.why || '')}</div>${x.photo ? `<div class="meta">사진: ${esc(x.photo)}</div>` : ''}${x.caution ? `<div class="meta">주의: ${esc(x.caution)}</div>` : ''}</div></div>`).join('')}</div>` : '';
     const notes = d.rainPlan || d.memo ? `<div class="card"><div class="eyebrow">메모</div>${d.rainPlan ? `<div>우천 시: ${esc(d.rainPlan)}</div>` : ''}${d.memo ? `<div>${esc(d.memo)}</div>` : ''}</div>` : '';
     view('day').innerHTML = `<div class="day-wrap stack"><div class="days">${chips}</div>${head}
-      <div class="timeline">${items || '<div class="card empty">이날은 세부일정이 비어 있어요. 엑셀의 세부일정 시트에 적으면 여기에 보여요.</div>'}</div>${mealHtml}${notes}</div>`;
+      <div class="timeline">${items || '<div class="card empty">이날은 세부일정이 비어 있어요. 엑셀의 세부일정 시트에 적으면 여기에 보여요.</div>'}</div>${riskHtml}${lightHtml}${mealHtml}${notes}</div>`;
     const on = view('day').querySelector('.daychip.on');
     if (on && on.parentElement) on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.clientWidth / 2 + on.clientWidth / 2;
   }
@@ -442,6 +455,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
     const done = bk.filter(x => DONE.includes(x.status)).length;
     const mid = bk.filter(x => MID.includes(x.status)).length;
     const groups = [...L.groupBy(bk, x => x.group || '기타')].map(([g, list]) => `<div class="group-title">${esc(g)}</div>${list.map(x => `<div class="item"><div><div>${esc(x.item)}</div><div class="meta">${esc(x.number ? '번호 ' + x.number : '번호 미입력')}${x.when ? ' · ' + esc(x.useDate ? L.md(x.useDate) : x.when) : ''}</div></div>${statusChip(x.status || '미완료')}</div>`).join('')}`).join('');
+    const pack = DATA.packing || [];
+    const kg = Math.round(pack.reduce((s, x) => s + (x.weight || 0), 0) * 10) / 10;
+    const packingHtml = pack.length ? `<h2 class="section-title">짐 챙기기</h2><div class="card"><div class="between"><span class="eyebrow">짐 ${num(pack.filter(x => x.checked).length)} / ${num(pack.length)}</span><span class="num small">${num(kg)}kg</span></div>${[...L.groupBy(pack, x => x.category || '기타')].map(([g, list]) => `<details><summary>${esc(g)} ${num(list.filter(x => x.checked).length + '/' + list.length)}</summary>${list.map(x => `<div class="item"><div><div>${x.checked ? '✓ ' : ''}${esc(x.item)}</div><div class="meta">${esc([x.qty, x.owner].filter(Boolean).join(' · '))}</div></div></div>`).join('')}</details>`).join('')}</div>` : '';
     const cancels = DATA.stays.filter(s => s.freeCancelBy);
     const cancelHtml = cancels.length ? `<div class="card"><div class="eyebrow">무료취소 마감</div>${cancels.map(s => `<div class="between row-line"><span>${esc(s.city)} · ${esc(s.name || '')}</span><span>${num(L.md(s.freeCancelBy))} ${chipFor(L.dday(s.freeCancelBy, today))}</span></div>`).join('')}</div>` : '';
     view('prep').innerHTML = `<div class="prep-grid"><div class="stack">
@@ -451,7 +467,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
       </div><div class="stack">
         <h2 class="section-title">예약 현황</h2>
         <div class="card"><div class="chips" style="margin-top:0"><span class="chip ok">완료 ${num(done)}</span><span class="chip mid">진행 ${num(mid)}</span><span class="chip">남음 ${num(bk.length - done - mid)}</span></div></div>
-        ${cancelHtml}${hint('예약·서류', bk.some(x => !x.number))}<div class="card list">${groups}</div>
+        ${cancelHtml}${hint(BOOKING_SHEET, bk.some(x => !x.number))}<div class="card list">${groups}</div>${packingHtml}
       </div></div>`;
   }
 
@@ -460,25 +476,31 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
     const hotelRows = DATA.stays.filter(s => !s.flightNight);
     const stays = hotelRows.map(s => `<div class="card">
       <div class="between"><div class="city-name"><span class="dot ${cityKey(s.city)}"></span>${esc(s.city)}</div><span class="num small sub">${esc(L.md(s.checkin))} ~ ${esc(L.md(s.checkout))} · ${esc(s.nights || 0)}박</span></div>
-      <div class="title" style="margin-top:6px">${esc(s.name || '숙소 미정')}</div>
+      <div class="title" style="margin-top:6px">${esc(s.name || '숙소 미정')}</div>${s.area ? `<div class="meta">후보: ${esc(s.area)}${s.status ? ' · ' + esc(s.status) : ''}</div>` : ''}${s.criteria ? `<div class="meta">${esc(s.criteria)}</div>` : ''}
       <dl class="kv"><dt>주소</dt><dd>${copyable(s.address, '미입력')}</dd><dt>예약번호</dt><dd>${copyable(s.bookingNo, '미입력')}</dd><dt>프런트</dt><dd>${copyable(s.phone, '미입력')}</dd>
       ${s.platform ? `<dt>예약처</dt><dd>${esc(s.platform)}</dd>` : ''}${s.freeCancelBy ? `<dt>무료취소</dt><dd>${num(L.ymd(s.freeCancelBy))}까지</dd>` : ''}${s.breakfast ? `<dt>조식</dt><dd>${esc(s.breakfast)}</dd>` : ''}</dl>
       ${mapLink({ name: s.name, city: s.city, coord: s.coord, link: s.link, local: s.address }, '지도 열기')}</div>`).join('');
     const flights = DATA.flights.map(f => `<div class="item"><div><div>${num(L.md(f.date))} · ${esc(f.route || '')}</div>
       <div class="meta">${esc([f.carrier, f.flightNo, f.departs && f.arrives ? f.departs + ' → ' + f.arrives : f.departs, f.from && f.to ? f.from + ' → ' + f.to : ''].filter(Boolean).join(' · '))}</div></div>
-      <div>${copyable(f.bookingNo, '예약번호 미입력')}</div></div>`).join('');
-    const tourRows = DATA.bookings.filter(x => ['투어', '필수', '식당', '기타'].includes(x.group));
+      <div>${NEW_PLAN && !f.isFlight ? statusChip(f.status && f.status !== '—' ? f.status : '') : copyable(f.bookingNo, '예약번호 미입력')}</div></div>`).join('');
+    const tourRows = DATA.bookings.filter(x => ['투어', '필수', '식당', '기타', '입장권', '공연', '축구', '★ 축구', '렌터카'].includes(x.group));
     const tours = tourRows.map(x => `<div class="item"><div><div>${esc(x.item)}</div><div class="meta">${esc(x.useDate ? L.md(x.useDate) : x.when || '날짜 미정')}</div></div><div>${copyable(x.number, '번호 미입력')}</div></div>`).join('');
+    const byCity = [...L.groupBy(NEW_PLAN ? DATA.meals : [], x => x.city || '기타')];
+    const eats = byCity.length ? `<h2 class="section-title">맛집 리스트</h2><div class="card list">${byCity.map(([city, list]) => `<details><summary>${esc(city)} ${num(list.length)}</summary>${list.map(x => `<div class="item"><div><div>${esc(x.name)}${x.price ? ' · ' + esc(x.price) : ''}</div><div class="meta">${esc([x.meal, x.want].filter(Boolean).join(' · '))}</div>${x.memo ? `<div class="meta">${esc(x.memo)}</div>` : ''}<div class="links">${mapLink({ name: x.name, city: x.city }, '지도 열기')}</div></div>${x.reserve ? `<span class="chip">예약 ${esc(x.reserve)}</span>` : ''}</div>`).join('')}</details>`).join('')}</div>` : '';
+    const rent = DATA.rental;
+    const rentHtml = rent ? `<h2 class="section-title">렌터카</h2><div class="card"><dl class="kv">${rent.info.map(kv => `<dt>${esc(kv[0])}</dt><dd>${esc(kv[1] || '')}</dd>`).join('')}</dl></div>${rent.docs.length ? `<div class="card list"><div class="group-title">차를 받을 때 지참</div>${rent.docs.map(x => `<div class="item"><div><div>${esc(x.item)}</div><div class="meta">${esc(x.note || '')}</div></div>${statusChip(x.status)}</div>`).join('')}</div>` : ''}${rent.notes.length ? `<details class="card"><summary>꼭 읽을 주의사항 ${num(rent.notes.length)}</summary><ol class="steps">${rent.notes.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}` : '';
+    const ball = DATA.football;
+    const ballHtml = ball ? `<h2 class="section-title">FA컵 직관</h2><div class="card"><dl class="kv">${ball.summary.map(kv => `<dt>${esc(kv[0])}</dt><dd>${esc(kv[1] || '')}</dd>`).join('')}</dl></div>${ball.timeline.length ? `<div class="card list">${ball.timeline.map(x => `<div class="item"><div><div>${esc(x.event || '')}</div><div class="meta">${esc(x.task || '')}</div></div><span class="num small">${esc(x.date)}</span></div>`).join('')}</div>` : ''}` : '';
     const contacts = [...L.groupBy(DATA.contacts.list, c => c.group || '기타')].map(([g, list]) => `<div class="group-title">${esc(g)}</div>${list.map(c => `<div class="item"><div><div>${esc(c.item)}</div>${c.note ? `<div class="meta">${esc(c.note)}</div>` : ''}${c.account ? `<div class="meta">번호 ${esc(c.account)}</div>` : ''}</div><div>${copyable(c.number, '번호 미입력')}</div></div>`).join('')}`).join('');
     const steps = DATA.contacts.passportSteps.length ? `<h2 class="section-title">여권을 잃어버렸을 때</h2><div class="card"><ol class="steps">${DATA.contacts.passportSteps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></div>` : '';
     const planB = DATA.contacts.planB.length ? `<h2 class="section-title">상황별 Plan B</h2><div class="card list">${DATA.contacts.planB.map(p => `<div class="item"><div><div>${esc(p.situation)}</div><div class="meta">먼저: ${esc(p.first || '')}</div>${p.fallback ? `<div class="meta">대안: ${esc(p.fallback)}</div>` : ''}</div>${p.affects ? `<span class="chip wrap">${esc(p.affects)}</span>` : ''}</div>`).join('')}</div>` : '';
     const cityInfo = DATA.cities.list.map(c => `<div class="card"><div class="city-name"><span class="dot ${cityKey(c.key)}"></span>${esc(c.name)}</div>
-      <dl class="kv">${[['통화', c.currency], ['시차', c.timeDiff], ['콘센트', c.plug], ['긴급번호', c.emergency], ['교통카드', c.transitCard], ['팁', c.tipping], ['주의', c.caution], ['휴관', c.closures], ['일출/일몰', c.sun]].filter(kv => kv[1]).map(kv => `<dt>${esc(kv[0])}</dt><dd>${esc(kv[1])}</dd>`).join('')}</dl></div>`).join('');
+      <dl class="kv">${[['통화', c.currency], ['시차', c.timeDiff], ['공항', c.airport], ['치안', c.safety], ['특징', c.feature], ['콘센트', c.plug], ['긴급번호', c.emergency], ['교통카드', c.transitCard], ['팁', c.tipping], ['주의', c.caution], ['휴관', c.closures], ['일출/일몰', c.sun]].filter(kv => kv[1]).map(kv => `<dt>${esc(kv[0])}</dt><dd>${esc(kv[1])}</dd>`).join('')}</dl></div>`).join('');
     view('ref').innerHTML = `<div class="ref-grid"><div class="stack">
         <h2 class="section-title">숙소</h2>${hint('숙소', hotelRows.some(s => !s.name || !s.address || !s.bookingNo || !s.phone))}${stays || '<div class="card empty">숙소 시트가 비어 있어요.</div>'}
-        <h2 class="section-title">항공편</h2>${hint('항공·이동', DATA.flights.some(f => !f.bookingNo))}<div class="card list">${flights || '<div class="empty">항공·이동 시트가 비어 있어요.</div>'}</div>
-        <h2 class="section-title">투어·공연 예약</h2>${hint('예약·서류', tourRows.some(x => !x.number))}<div class="card list">${tours || '<div class="empty">예약·서류 시트에 투어 예약이 없어요.</div>'}</div>
-      </div><div class="stack">
+        <h2 class="section-title">${NEW_PLAN ? '항공·이동' : '항공편'}</h2>${hint('항공·이동', DATA.flights.some(f => !f.bookingNo))}<div class="card list">${flights || '<div class="empty">항공·이동 시트가 비어 있어요.</div>'}</div>
+        <h2 class="section-title">투어·공연 예약</h2>${hint(BOOKING_SHEET, tourRows.some(x => !x.number))}<div class="card list">${tours || '<div class="empty">투어 예약이 없어요.</div>'}</div>${rentHtml}
+      </div><div class="stack">${ballHtml}${eats}
         <h2 class="section-title">비상연락</h2>${hint('비상연락망', DATA.contacts.list.some(c => !c.number))}<div class="card list">${contacts}</div>${steps}${planB}
         <h2 class="section-title">도시 정보</h2>${cityInfo}
       </div></div>`;

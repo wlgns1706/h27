@@ -1,6 +1,6 @@
 // Offline store for the phone app. build_pwa.mjs puts a hash of the app shell into BUILD (the only
 // place its placeholder may appear), so a new shell installs a new worker. strategyFor() decides how each request is answered.
-const BUILD = '65f6f47fd54f';
+const BUILD = '7be8e1bec0d0';
 const CACHE = 'h27-' + BUILD;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const DATA = 'data.enc';
